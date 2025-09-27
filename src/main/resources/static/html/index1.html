@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inserção de Produto</title>
+</head>
+<body>
+    <h1>Inserir Produto</h1>
+    <form id="ProductForm">
+        <label for="name">Nome do produto:</label>
+        <input type="text" id="name" name="name" required><br><br>
+
+        <label for="description">Descrição do produto:</label>
+        <input type="text" id="description" name="description" required><br><br>
+
+        <label for="price">Preço do produto:</label>
+        <input type="number" step="0.01" id="price" name="price" required><br><br>
+
+        <label for="status">Status do produto:</label>
+        <input type="number" id="status" name="status" required><br><br>
+
+        <label for="category">Categoria do produto:</label>
+        <select id="category" name="category" required>
+            <option value="">Selecione uma categoria</option>
+        </select><br><br>
+
+        <button type="button" onclick="submitForm()">Inserir Produto</button>
+    </form>
+
+    <script>
+        // Função para carregar categorias do backend
+        async function loadCategories() {
+            try {
+                const response = await fetch('http://localhost:8080/categories'); // Rota para buscar categorias
+                if (response.ok) {
+                    const categories = await response.json(); // Array de categorias
+                    const categoryDropdown = document.getElementById('category');
+                    
+                    // Adiciona cada categoria ao menu suspenso
+                    categories.forEach(category => {
+                        const option = document.createElement('option');
+                        option.value = JSON.stringify(category); // Serializa o objeto categoria
+                        option.textContent = category.categoryName; // Exibe o nome da categoria
+                        categoryDropdown.appendChild(option);
+                    });
+                } else {
+                    alert('Erro ao carregar categorias: ' + response.status);
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                alert('Erro ao conectar com o servidor para buscar categorias.');
+            }
+        }
+
+        // Chama a função ao carregar a página
+        document.addEventListener('DOMContentLoaded', loadCategories);
+
+        // Função para enviar o formulário
+        async function submitForm() {
+            const selectedCategory = JSON.parse(document.getElementById('category').value); // Converte de volta para objeto
+            const formData = {
+                productName: document.getElementById('name').value,
+                productDescription: document.getElementById('description').value,
+                productPrice: parseFloat(document.getElementById('price').value),
+                productStatus: parseInt(document.getElementById('status').value, 10),
+                productCategory: selectedCategory, // Envia o objeto completo da categoria
+            };
+
+            try {
+                const response = await fetch('http://localhost:8080/product', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    alert('Produto inserido com sucesso: ' + JSON.stringify(data));
+                } else {
+                    alert('Erro ao inserir produto: ' + response.status);
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                alert('Erro ao conectar com o servidor.');
+            }
+        }
+    </script>
+</body>
+</html>
